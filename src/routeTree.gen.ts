@@ -9,8 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StudyPlanRouteImport } from './routes/study-plan'
+import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as RisksRouteImport } from './routes/risks'
+import { Route as RehearsalRouteImport } from './routes/rehearsal'
+import { Route as QuestionsRouteImport } from './routes/questions'
+import { Route as PrioritiesRouteImport } from './routes/priorities'
 import { Route as IndexRouteImport } from './routes/index'
 
+const StudyPlanRoute = StudyPlanRouteImport.update({
+  id: '/study-plan',
+  path: '/study-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesRoute = StoriesRouteImport.update({
+  id: '/stories',
+  path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RisksRoute = RisksRouteImport.update({
+  id: '/risks',
+  path: '/risks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RehearsalRoute = RehearsalRouteImport.update({
+  id: '/rehearsal',
+  path: '/rehearsal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuestionsRoute = QuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrioritiesRoute = PrioritiesRouteImport.update({
+  id: '/priorities',
+  path: '/priorities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +55,116 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/priorities': typeof PrioritiesRoute
+  '/questions': typeof QuestionsRoute
+  '/rehearsal': typeof RehearsalRoute
+  '/risks': typeof RisksRoute
+  '/stories': typeof StoriesRoute
+  '/study-plan': typeof StudyPlanRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/priorities': typeof PrioritiesRoute
+  '/questions': typeof QuestionsRoute
+  '/rehearsal': typeof RehearsalRoute
+  '/risks': typeof RisksRoute
+  '/stories': typeof StoriesRoute
+  '/study-plan': typeof StudyPlanRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/priorities': typeof PrioritiesRoute
+  '/questions': typeof QuestionsRoute
+  '/rehearsal': typeof RehearsalRoute
+  '/risks': typeof RisksRoute
+  '/stories': typeof StoriesRoute
+  '/study-plan': typeof StudyPlanRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/priorities'
+    | '/questions'
+    | '/rehearsal'
+    | '/risks'
+    | '/stories'
+    | '/study-plan'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/priorities'
+    | '/questions'
+    | '/rehearsal'
+    | '/risks'
+    | '/stories'
+    | '/study-plan'
+  id:
+    | '__root__'
+    | '/'
+    | '/priorities'
+    | '/questions'
+    | '/rehearsal'
+    | '/risks'
+    | '/stories'
+    | '/study-plan'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PrioritiesRoute: typeof PrioritiesRoute
+  QuestionsRoute: typeof QuestionsRoute
+  RehearsalRoute: typeof RehearsalRoute
+  RisksRoute: typeof RisksRoute
+  StoriesRoute: typeof StoriesRoute
+  StudyPlanRoute: typeof StudyPlanRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/study-plan': {
+      id: '/study-plan'
+      path: '/study-plan'
+      fullPath: '/study-plan'
+      preLoaderRoute: typeof StudyPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories': {
+      id: '/stories'
+      path: '/stories'
+      fullPath: '/stories'
+      preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/risks': {
+      id: '/risks'
+      path: '/risks'
+      fullPath: '/risks'
+      preLoaderRoute: typeof RisksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rehearsal': {
+      id: '/rehearsal'
+      path: '/rehearsal'
+      fullPath: '/rehearsal'
+      preLoaderRoute: typeof RehearsalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/questions': {
+      id: '/questions'
+      path: '/questions'
+      fullPath: '/questions'
+      preLoaderRoute: typeof QuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/priorities': {
+      id: '/priorities'
+      path: '/priorities'
+      fullPath: '/priorities'
+      preLoaderRoute: typeof PrioritiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,7 +177,23 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PrioritiesRoute: PrioritiesRoute,
+  QuestionsRoute: QuestionsRoute,
+  RehearsalRoute: RehearsalRoute,
+  RisksRoute: RisksRoute,
+  StoriesRoute: StoriesRoute,
+  StudyPlanRoute: StudyPlanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
