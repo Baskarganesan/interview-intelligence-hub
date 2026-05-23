@@ -89,6 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "The Decoder — Interview Intelligence System" },
+      { name: "description", content: "Interview Intelligence Hub compresses interview preparation into high-leverage actions for experienced professionals." },
+      { property: "og:description", content: "Interview Intelligence Hub compresses interview preparation into high-leverage actions for experienced professionals." },
+      { name: "twitter:description", content: "Interview Intelligence Hub compresses interview preparation into high-leverage actions for experienced professionals." },
     ],
     links: [
       {
