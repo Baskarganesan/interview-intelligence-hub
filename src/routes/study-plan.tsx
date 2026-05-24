@@ -5,7 +5,7 @@ import {
   PageHeader,
   MissingBriefNotice,
 } from "@/components/AppShell";
-import type { StudyItem } from "@/lib/brief-types";
+import type { Brief, StudyItem } from "@/lib/brief-types";
 
 export const Route = createFileRoute("/study-plan")({
   head: () => ({
@@ -45,6 +45,62 @@ function totalMin(items: StudyItem[]) {
   return items.reduce((a, b) => a + (b.minutes || 0), 0);
 }
 
+function buildChecklist(brief: Brief): string {
+  const lines: string[] = [];
+  lines.push(`THE DECODER — STUDY RUNWAY`);
+  lines.push(`Role: ${brief.meta.decoded_title}`);
+  lines.push(`Posted as: ${brief.meta.posted_title} · ${brief.meta.seniority}`);
+  lines.push(`Generated: ${new Date(brief.generated_at).toLocaleString()}`);
+  lines.push("");
+
+  const bands: Array<{ key: "p0" | "p1" | "p2"; label: string }> = [
+    { key: "p0", label: "P0 — CRITICAL (must complete)" },
+    { key: "p1", label: "P1 — IMPORTANT (high ROI)" },
+    { key: "p2", label: "P2 — IF TIME (marginal coverage)" },
+  ];
+
+  for (const b of bands) {
+    const items = brief.study_plan[b.key];
+    const total = totalMin(items);
+    lines.push(`## ${b.label}  —  ${total}m`);
+    lines.push("");
+    if (items.length === 0) {
+      lines.push("  (nothing assigned)");
+    } else {
+      items.forEach((it, i) => {
+        const code = `${b.key.toUpperCase()}·${String(i + 1).padStart(2, "0")}`;
+        lines.push(`[ ] ${code}  (${it.minutes}m)  ${it.task}`);
+        lines.push(`      leverage: ${it.leverage}`);
+        if (it.evidence_ref) {
+          lines.push(`      evidence: "${it.evidence_ref}"`);
+        }
+        lines.push("");
+      });
+    }
+    lines.push("");
+  }
+
+  return lines.join("\n");
+}
+
+function downloadChecklist(brief: Brief) {
+  const text = buildChecklist(brief);
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = brief.meta.decoded_title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 60) || "study-runway";
+  a.href = url;
+  a.download = `decoder-runway-${slug}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function StudyPlanPage() {
   const { brief } = useBrief();
   if (!brief) return <MissingBriefNotice />;
@@ -56,6 +112,15 @@ function StudyPlanPage() {
 
   return (
     <>
+      <style>{`
+        @media print {
+          aside, nav, .no-print { display: none !important; }
+          main { width: 100% !important; }
+          body, html { background: #fff !important; }
+          * { color: #000 !important; border-color: #000 !important; }
+          .evidence-quote, .text-muted-foreground { color: #333 !important; }
+        }
+      `}</style>
       <PageHeader
         code="07"
         eyebrow="Study Runway"
@@ -67,6 +132,20 @@ function StudyPlanPage() {
             <div className="font-mono text-3xl text-primary">{total}m</div>
             <div className="font-mono text-[10px] text-muted-foreground">
               P0 {p0}m · P1 {p1}m · P2 {p2}m
+            </div>
+            <div className="flex gap-2 justify-end pt-3 no-print">
+              <button
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border hairline font-mono text-[10px] uppercase tracking-widest text-foreground hover:bg-surface-elevated transition-colors"
+              >
+                ▸ Print / Save PDF
+              </button>
+              <button
+                onClick={() => downloadChecklist(brief)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border hairline font-mono text-[10px] uppercase tracking-widest text-foreground hover:bg-surface-elevated transition-colors"
+              >
+                ↓ Checklist (.txt)
+              </button>
             </div>
           </div>
         }
@@ -134,8 +213,15 @@ function StudyPlanPage() {
                       >
                         {band.key.toUpperCase()}·{String(i + 1).padStart(2, "0")}
                       </div>
-                      <div className="font-serif text-base text-foreground leading-snug">
-                        {it.task}
+                      <div className="space-y-1">
+                        <div className="font-serif text-base text-foreground leading-snug">
+                          {it.task}
+                        </div>
+                        {it.evidence_ref && (
+                          <div className="font-mono text-[10px] text-muted-foreground italic leading-snug">
+                            ev: "{it.evidence_ref}"
+                          </div>
+                        )}
                       </div>
                       <div className="text-xs text-muted-foreground leading-snug">
                         {it.leverage}
