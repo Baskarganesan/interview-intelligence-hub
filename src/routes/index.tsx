@@ -84,7 +84,7 @@ function Index() {
                 disabled={mutation.isPending}
                 className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors disabled:opacity-40"
               >
-                ↘ Load sample JD (Teradata)
+                ↘ Load sample JD
               </button>
               <button
                 onClick={() => mutation.mutate(jd)}
