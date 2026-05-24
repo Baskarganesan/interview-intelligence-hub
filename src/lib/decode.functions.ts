@@ -311,7 +311,7 @@ export const decodeJD = createServerFn({ method: "POST" })
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
@@ -352,9 +352,50 @@ export const decodeJD = createServerFn({ method: "POST" })
       throw new Error("Decoder output was malformed. Try again.");
     }
 
+    const normalized = normalizeBrief(parsed);
+
     return {
-      ...parsed,
+      ...normalized,
       generated_at: new Date().toISOString(),
       jd_excerpt: data.jd.slice(0, 280),
     };
   });
+
+// ---------- Normalization ----------
+// Models occasionally emit empty {} entries inside required arrays. We drop
+// items missing primary fields and coerce safe defaults so the UI never
+// renders "undefined".
+function normalizeBrief(
+  b: Omit<Brief, "generated_at" | "jd_excerpt">,
+): Omit<Brief, "generated_at" | "jd_excerpt"> {
+  const cleanStudy = (arr: unknown): Brief["study_plan"]["p0"] => {
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .map((it: any) => ({
+        task: typeof it?.task === "string" ? it.task.trim() : "",
+        minutes:
+          typeof it?.minutes === "number" && isFinite(it.minutes)
+            ? Math.max(0, Math.round(it.minutes))
+            : 0,
+        leverage:
+          typeof it?.leverage === "string" && it.leverage.trim()
+            ? it.leverage.trim()
+            : "—",
+        evidence_ref:
+          typeof it?.evidence_ref === "string" && it.evidence_ref.trim()
+            ? it.evidence_ref.trim()
+            : undefined,
+      }))
+      .filter((it) => it.task.length > 0);
+  };
+
+  const sp = b.study_plan ?? ({} as Brief["study_plan"]);
+  return {
+    ...b,
+    study_plan: {
+      p0: cleanStudy(sp.p0),
+      p1: cleanStudy(sp.p1),
+      p2: cleanStudy(sp.p2),
+    },
+  };
+}
