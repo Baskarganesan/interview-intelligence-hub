@@ -42,7 +42,28 @@ const BANDS = [
 ];
 
 function totalMin(items: StudyItem[]) {
-  return items.reduce((a, b) => a + (b.minutes || 0), 0);
+  return cleanItems(items).reduce((a, b) => a + (b.minutes || 0), 0);
+}
+
+function cleanItems(items: StudyItem[] | undefined): StudyItem[] {
+  if (!Array.isArray(items)) return [];
+  return items
+    .map((it) => ({
+      task: (it?.task ?? "").toString().trim(),
+      minutes:
+        typeof it?.minutes === "number" && isFinite(it.minutes)
+          ? Math.max(0, Math.round(it.minutes))
+          : 0,
+      leverage:
+        typeof it?.leverage === "string" && it.leverage.trim()
+          ? it.leverage.trim()
+          : "—",
+      evidence_ref:
+        typeof it?.evidence_ref === "string" && it.evidence_ref.trim()
+          ? it.evidence_ref.trim()
+          : undefined,
+    }))
+    .filter((it) => it.task.length > 0);
 }
 
 function buildChecklist(brief: Brief): string {
@@ -60,7 +81,7 @@ function buildChecklist(brief: Brief): string {
   ];
 
   for (const b of bands) {
-    const items = brief.study_plan[b.key];
+    const items = cleanItems(brief.study_plan?.[b.key]);
     const total = totalMin(items);
     lines.push(`## ${b.label}  —  ${total}m`);
     lines.push("");
@@ -105,9 +126,9 @@ function StudyPlanPage() {
   const { brief } = useBrief();
   if (!brief) return <MissingBriefNotice />;
 
-  const p0 = totalMin(brief.study_plan.p0);
-  const p1 = totalMin(brief.study_plan.p1);
-  const p2 = totalMin(brief.study_plan.p2);
+  const p0 = totalMin(brief.study_plan?.p0);
+  const p1 = totalMin(brief.study_plan?.p1);
+  const p2 = totalMin(brief.study_plan?.p2);
   const total = p0 + p1 + p2;
 
   return (
@@ -173,7 +194,7 @@ function StudyPlanPage() {
 
         <div className="space-y-10">
           {BANDS.map((band) => {
-            const items = brief.study_plan[band.key];
+            const items = cleanItems(brief.study_plan?.[band.key]);
             const m = totalMin(items);
             return (
               <section key={band.key}>
