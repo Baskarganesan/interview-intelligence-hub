@@ -126,9 +126,9 @@ function StudyPlanPage() {
   const { brief } = useBrief();
   if (!brief) return <MissingBriefNotice />;
 
-  const p0 = totalMin(brief.study_plan.p0);
-  const p1 = totalMin(brief.study_plan.p1);
-  const p2 = totalMin(brief.study_plan.p2);
+  const p0 = totalMin(brief.study_plan?.p0);
+  const p1 = totalMin(brief.study_plan?.p1);
+  const p2 = totalMin(brief.study_plan?.p2);
   const total = p0 + p1 + p2;
 
   return (
